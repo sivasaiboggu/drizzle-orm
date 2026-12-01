@@ -86,7 +86,7 @@ test('generated as callback: add generated constraint to an exisiting column', a
 
 	const st0 = [
 		'ALTER TABLE "users" DROP COLUMN "gen_name";',
-		'ALTER TABLE "users" ADD COLUMN "gen_name" text GENERATED ALWAYS AS ("users"."name" || \'to add\') STORED;',
+		'ALTER TABLE "users" ADD COLUMN "gen_name" text GENERATED ALWAYS AS ("users"."name" || \'to add\') STORED NOT NULL;',
 	];
 	expect(st).toStrictEqual(st0);
 	expect(pst).toStrictEqual(st0);
@@ -228,7 +228,7 @@ test('generated as sql: add generated constraint to an exisiting column', async 
 
 	const st0 = [
 		'ALTER TABLE "users" DROP COLUMN "gen_name";',
-		'ALTER TABLE "users" ADD COLUMN "gen_name" text GENERATED ALWAYS AS ("users"."name" || \'to add\') STORED;',
+		'ALTER TABLE "users" ADD COLUMN "gen_name" text GENERATED ALWAYS AS ("users"."name" || \'to add\') STORED NOT NULL;',
 	];
 	expect(st).toStrictEqual(st0);
 	expect(pst).toStrictEqual(st0);
@@ -373,7 +373,7 @@ test('generated as string: add generated constraint to an exisiting column', asy
 
 	const st0 = [
 		'ALTER TABLE "users" DROP COLUMN "gen_name";',
-		'ALTER TABLE "users" ADD COLUMN "gen_name" text GENERATED ALWAYS AS ("users"."name" || \'to add\') STORED;',
+		'ALTER TABLE "users" ADD COLUMN "gen_name" text GENERATED ALWAYS AS ("users"."name" || \'to add\') STORED NOT NULL;',
 	];
 	expect(st).toStrictEqual(st0);
 	expect(pst).toStrictEqual(st0);
@@ -812,4 +812,67 @@ test.each([
 
 	expect(st).toStrictEqual(expected);
 	expect((await push({ db, to: after })).sqlStatements).toStrictEqual([]);
+});
+
+test('add not null generated column to an existing table keeps NOT NULL', async () => {
+	const from = {
+		users: pgTable('users', {
+			id: integer('id').primaryKey(),
+			name: text('name').notNull(),
+		}),
+	};
+	const to = {
+		users: pgTable('users', {
+			id: integer('id').primaryKey(),
+			name: text('name').notNull(),
+			nameLower: text('name_lower').notNull().generatedAlwaysAs(sql`lower(name)`),
+			nickname: text('nickname').generatedAlwaysAs(sql`upper(name)`),
+		}),
+	};
+
+	const { sqlStatements: st } = await diff(from, to, []);
+
+	await push({ db, to: from });
+	const { sqlStatements: pst } = await push({
+		db,
+		to,
+	});
+
+	const st0 = [
+		'ALTER TABLE "users" ADD COLUMN "name_lower" text GENERATED ALWAYS AS (lower(name)) STORED NOT NULL;',
+		'ALTER TABLE "users" ADD COLUMN "nickname" text GENERATED ALWAYS AS (upper(name)) STORED;',
+	];
+	expect(st).toStrictEqual(st0);
+	expect(pst).toStrictEqual(st0);
+});
+
+test('making an existing generated column not null emits SET NOT NULL', async () => {
+	const from = {
+		users: pgTable('users', {
+			id: integer('id').primaryKey(),
+			name: text('name').notNull(),
+			nickname: text('nickname').generatedAlwaysAs(sql`upper(name)`),
+		}),
+	};
+	const to = {
+		users: pgTable('users', {
+			id: integer('id').primaryKey(),
+			name: text('name').notNull(),
+			nickname: text('nickname').notNull().generatedAlwaysAs(sql`upper(name)`),
+		}),
+	};
+
+	const { sqlStatements: st } = await diff(from, to, []);
+
+	await push({ db, to: from });
+	const { sqlStatements: pst } = await push({
+		db,
+		to,
+	});
+
+	const st0 = [
+		'ALTER TABLE "users" ALTER COLUMN "nickname" SET NOT NULL;',
+	];
+	expect(st).toStrictEqual(st0);
+	expect(pst).toStrictEqual(st0);
 });
