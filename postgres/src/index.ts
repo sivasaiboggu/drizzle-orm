@@ -7,8 +7,9 @@
 // Deno entries register their own transports, so they never pull in node:net/tls.
 //
 // The package root picks its file by export condition (package.json): `workerd` -> ./cf.ts,
-// `deno` -> ./deno.ts, `node` / `bun` -> this file. There is NO default: a target with no TCP
-// (browser, edge-light) fails to resolve the root at build time instead of failing at connect.
+// `deno` -> ./deno.ts, `node` / `bun` -> this file, and `default` -> ./core.ts, the transport-less
+// core, so a target with no TCP (browser, edge-light) resolves at build time and fails at connect()
+// instead, with the driver's existing "no transport" error.
 import { registerDefaultTransport } from './connection.ts';
 import { nodeCancel, nodeTransport } from './transport-node.ts';
 

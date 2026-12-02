@@ -38,7 +38,8 @@
 			"workerd": "./dist/cf.js",
 			"deno": "./dist/deno.js",
 			"bun": "./dist/index.js",
-			"node": "./dist/index.js"
+			"node": "./dist/index.js",
+			"default": "./dist/core.js"
 		},
 		"./core": {
 			"types": "./dist/core.d.ts",
@@ -109,28 +110,32 @@
 			"workerd": "./dist/compat/kysely-cf.js",
 			"deno": "./dist/compat/kysely-deno.js",
 			"bun": "./dist/compat/kysely-node.js",
-			"node": "./dist/compat/kysely-node.js"
+			"node": "./dist/compat/kysely-node.js",
+			"default": "./dist/compat/kysely.js"
 		},
 		"./compat-prisma7": {
 			"types": "./dist/compat/prisma7.d.ts",
 			"workerd": "./dist/compat/prisma7-cf.js",
 			"deno": "./dist/compat/prisma7-deno.js",
 			"bun": "./dist/compat/prisma7-node.js",
-			"node": "./dist/compat/prisma7-node.js"
+			"node": "./dist/compat/prisma7-node.js",
+			"default": "./dist/compat/prisma7.js"
 		},
 		"./compat-prisma8": {
 			"types": "./dist/compat/prisma8.d.ts",
 			"workerd": "./dist/compat/prisma8-cf.js",
 			"deno": "./dist/compat/prisma8-deno.js",
 			"bun": "./dist/compat/prisma8-node.js",
-			"node": "./dist/compat/prisma8-node.js"
+			"node": "./dist/compat/prisma8-node.js",
+			"default": "./dist/compat/prisma8.js"
 		},
 		"./effect": {
 			"types": "./dist/effect/index.d.ts",
 			"workerd": "./dist/effect/cf.js",
 			"deno": "./dist/effect/deno.js",
 			"bun": "./dist/effect/index.js",
-			"node": "./dist/effect/index.js"
+			"node": "./dist/effect/index.js",
+			"default": "./dist/effect/core.js"
 		},
 		"./effect/node": {
 			"types": "./dist/effect/node.d.ts",
